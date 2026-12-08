@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Yashshree Enterprises - Cute Invoice Generator</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Quicksand & Poppins -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Poppins', 'sans-serif'],
+            cute: ['Quicksand', 'sans-serif'],
+          },
+          colors: {
+            pastel: {
+              cream: '#FFFBF5',
+              pink: '#FCE7F3',
+              pinkDark: '#DB2777',
+              rose: '#FDF2F8',
+              lavender: '#F3E8FF',
+              lavenderBorder: '#DDD6FE',
+              plum: '#5B2A5E',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #FFF7FA;
+      color: #3F2A40;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #F4B8D4;
+      border-radius: 9999px;
+    }
+
+    /* Ensure pastel colors & backgrounds print accurately */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 10mm;
+      }
+      body {
+        background: #FFFFFF !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      #preview-pane {
+        display: block !important;
+        width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      #invoice-sheet {
+        box-shadow: none !important;
+        border: 1.5px solid #F3D1E4 !important;
+        margin: 0 auto !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        border-radius: 16px !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen font-sans antialiased">
+
+  <!-- ==================== TOP HEADER & MOBILE TABS ==================== -->
+  <header class="no-print sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-pink-100 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+      <!-- App Brand -->
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-pink-200 via-purple-200 to-rose-200 flex items-center justify-center shadow-inner text-xl">
+            🌸
+          </div>
+          <div>
+            <h1 class="font-cute font-bold text-lg leading-tight text-pastel-plum">Yashshree Enterprises</h1>
+            <p class="text-xs text-pink-500 font-medium">Cute Mobile Invoice Generator</p>
+          </div>
+        </div>
+
+        <!-- Mobile Quick Reset Button -->
+        <button
+          type="button"
+          onclick="openResetModal()"
+          class="lg:hidden px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold border border-rose-200 active:scale-95 transition"
+        >
+          ✨ New Bill
+        </button>
+      </div>
+
+      <!-- Mobile Tab Switcher (Visible on mobile/tablet, hidden on lg desktop) -->
+      <div class="lg:hidden grid grid-cols-2 gap-2 p-1 bg-pink-50 rounded-2xl border border-pink-100">
+        <button
+          id="tab-edit"
+          type="button"
+          onclick="switchTab('edit')"
+          class="py-2.5 px-3 rounded-xl text-sm font-semibold transition-all bg-white text-pastel-plum shadow-sm"
+        >
+          ✏️ Edit Details
+        </button>
+        <button
+          id="tab-preview"
+          type="button"
+          onclick="switchTab('preview')"
+          class="py-2.5 px-3 rounded-xl text-sm font-semibold transition-all text-pink-600 hover:bg-white/60"
+        >
+          🧾 Preview & Print
+        </button>
+      </div>
+
+      <!-- Desktop Action Bar -->
+      <div class="hidden lg:flex items-center gap-2.5">
+        <button
+          type="button"
+          onclick="openResetModal()"
+          class="px-4 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-sm font-semibold border border-rose-200 transition active:scale-95"
+        >
+          ✨ New Invoice
+        </button>
+        <button
+          type="button"
+          onclick="shareOnWhatsApp()"
+          class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-sm font-semibold shadow-sm transition active:scale-95 flex items-center gap-1.5"
+        >
+          <span>💬</span> Share WhatsApp
+        </button>
+        <button
+          type="button"
+          onclick="printInvoice()"
+          class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-pink-500 to-purple-500 hover:from-pink-600 hover:to-purple-600 text-white text-sm font-semibold shadow-md transition active:scale-95 flex items-center gap-1.5"
+        >
+          <span>🖨️</span> Save PDF / Print Invoice
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT AREA ==================== -->
+  <main class="max-w-7xl mx-auto px-3 sm:px-5 py-5 lg:grid lg:grid-cols-12 lg:gap-6 items-start">
+
+    <!-- ==================== LEFT PANE: EDIT FORM ==================== -->
+    <section id="edit-pane" class="no-print lg:col-span-5 space-y-4 pb-24 lg:pb-10">
+
+      <!-- Card 1: Invoice Meta -->
+      <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-pink-100">
+        <div class="flex items-center justify-between mb-3.5">
+          <div class="flex items-center gap-2">
+            <span class="w-7 h-7 rounded-xl bg-pink-100 text-pink-600 flex items-center justify-center text-sm">📄</span>
+            <h2 class="font-cute font-bold text-base text-pastel-plum">Invoice Details</h2>
+          </div>
+          <span class="text-[11px] font-semibold text-purple-600 bg-purple-50 px-2.5 py-1 rounded-full border border-purple-100">
+            Manual Entry
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="sm:col-span-2">
+            <label for="in-invoice-no" class="block text-xs font-bold text-pastel-plum mb-1">Invoice Number</label>
+            <input
+              id="in-invoice-no"
+              type="text"
+              value="YE/26-27/001"
+              oninput="updateInvoice()"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-pink-50/70 border-2 border-pink-200 focus:border-pink-400 focus:ring-2 focus:ring-pink-200 outline-none text-base font-bold text-pastel-plum"
+              placeholder="e.g. YE/26-27/001"
+            />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-purple-800/80 mb-1">Invoice Date</label>
+            <input
+              id="in-date"
+              type="date"
+              value="2026-12-01"
+              oninput="updateInvoice()"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-pink-50/50 border border-pink-200 focus:border-pink-400 focus:ring-2 focus:ring-pink-200 outline-none text-sm"
+            />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-purple-800/80 mb-1">Due Date</label>
+            <input
+              id="in-due-date"
+              type="date"
+              value="2026-12-10"
+              oninput="updateInvoice()"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-pink-50/50 border border-pink-200 focus:border-pink-400 focus:ring-2 focus:ring-pink-200 outline-none text-sm"
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 2: Client Details -->
+      <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-purple-100">
+        <div class="flex items-center gap-2 mb-3.5">
+          <span class="w-7 h-7 rounded-xl bg-purple-100 text-purple-600 flex items-center justify-center text-sm">👤</span>
+          <h2 class="font-cute font-bold text-base text-pastel-plum">Bill To (Client Details)</h2>
+        </div>
+
+        <div class="space-y-3">
+          <div>
+            <label class="block text-xs font-semibold text-purple-800/80 mb-1">Client Name</label>
+            <input
+              id="in-client-name"
+              type="text"
+              value="Dr mar Theophilus school"
+              oninput="updateInvoice()"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-purple-50/40 border border-purple-200 focus:border-purple-400 focus:ring-2 focus:ring-purple-200 outline-none text-sm"
+              placeholder="Enter client or school name"
+            />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-purple-800/80 mb-1">Address / Area</label>
+            <input
+              id="in-client-address"
+              type="text"
+              value="dhanori, 411015"
+              oninput="updateInvoice()"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-purple-50/40 border border-purple-200 focus:border-purple-400 focus:ring-2 focus:ring-purple-200 outline-none text-sm"
+              placeholder="e.g. Dhanori, Pune 411015"
+            />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-purple-800/80 mb-1">Client Phone (for WhatsApp)</label>
+            <input
+              id="in-client-phone"
+              type="tel"
+              value="8788712143"
+              oninput="syncWhatsAppNumber(this.value); updateInvoice();"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-purple-50/40 border border-purple-200 focus:border-purple-400 focus:ring-2 focus:ring-purple-200 outline-none text-sm"
+              placeholder="10-digit mobile number"
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 3: Items & Automatic Calculations -->
+      <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-pink-100">
+        <div class="flex items-center justify-between mb-3.5">
+          <div class="flex items-center gap-2">
+            <span class="w-7 h-7 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center text-sm">👗</span>
+            <h2 class="font-cute font-bold text-base text-pastel-plum">Rental Items</h2>
+          </div>
+          <span class="text-[11px] font-semibold text-pink-500 bg-pink-50 px-2.5 py-1 rounded-full border border-pink-100">
+            Auto-Calculate ✨
+          </span>
+        </div>
+
+        <!-- Dynamic Item Rows Container -->
+        <div id="items-form-container" class="space-y-3"></div>
+
+        <!-- Prominent '+' Icon Button Right Below the Last Item -->
+        <button
+          type="button"
+          onclick="addItemRow(true)"
+          class="mt-3.5 w-full py-3 px-4 rounded-2xl border-2 border-dashed border-pink-300 bg-pink-50/60 hover:bg-pink-100/70 hover:border-pink-400 active:scale-[0.99] transition flex items-center justify-center gap-2.5 group"
+        >
+          <span class="w-8 h-8 rounded-full bg-gradient-to-r from-pink-500 to-purple-500 text-white text-xl font-bold flex items-center justify-center shadow-sm group-hover:scale-105 transition">
+            +
+          </span>
+          <span class="font-cute font-bold text-sm text-pastel-plum">
+            Add Another Item
+          </span>
+        </button>
+
+        <!-- Dedicated Prominent Deposit Input & Live Mini Summary -->
+        <div class="mt-5 pt-4 border-t border-pink-100 space-y-3">
+          <div class="p-3.5 rounded-2xl bg-amber-50/70 border border-amber-200/90 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <label for="in-deposit" class="flex items-center gap-1.5 text-sm font-bold text-pastel-plum">
+                <span>🔒</span>
+                <span>Security Deposit (₹)</span>
+              </label>
+              <span class="text-[11px] font-semibold text-amber-700 bg-amber-100/80 px-2 py-0.5 rounded-lg">
+                Manual Entry
+              </span>
+            </div>
+
+            <div class="flex items-center rounded-xl bg-white border border-amber-300 focus-within:border-amber-500 focus-within:ring-2 focus-within:ring-amber-200 overflow-hidden transition">
+              <span class="px-3.5 py-2.5 bg-amber-100/60 text-amber-800 font-bold text-sm border-r border-amber-200 select-none">
+                ₹
+              </span>
+              <input
+                id="in-deposit"
+                type="number"
+                min="0"
+                step="1"
+                value="900"
+                oninput="updateInvoice()"
+                class="w-full px-3.5 py-2.5 bg-transparent outline-none text-base font-bold text-pastel-plum"
+                placeholder="0"
+              />
+            </div>
+          </div>
+
+          <!-- Live Mini Summary: Rent Subtotal + Security Deposit = Grand Total -->
+          <div class="p-3.5 rounded-2xl bg-gradient-to-r from-pink-50 via-purple-50 to-amber-50 border border-pink-200/80 flex items-center justify-between gap-2">
+            <div class="space-y-0.5">
+              <p class="text-xs text-purple-800/80 font-medium">
+                Rent Subtotal: <span id="form-rent-subtotal" class="font-bold text-pastel-plum">₹1,800</span>
+                <span class="mx-1 text-pink-400">+</span>
+                Deposit: <span id="form-deposit-val" class="font-bold text-pastel-plum">₹900</span>
+              </p>
+              <p class="text-[11px] text-purple-700/75 font-semibold">Grand Total (Auto-Calculated)</p>
+            </div>
+            <div id="form-grand-total" class="font-cute font-bold text-xl text-pink-600">₹2,700</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 4: Business Info & Terms (Collapsible / Editable) -->
+      <details class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-pink-100 group">
+        <summary class="flex items-center justify-between cursor-pointer list-none">
+          <div class="flex items-center gap-2">
+            <span class="w-7 h-7 rounded-xl bg-pink-100 text-pink-600 flex items-center justify-center text-sm">⚙️</span>
+            <h2 class="font-cute font-bold text-base text-pastel-plum">Business Info & Terms</h2>
+          </div>
+          <span class="text-xs font-semibold text-pink-500 group-open:rotate-180 transition-transform">▼</span>
+        </summary>
+
+        <div class="mt-4 space-y-3 pt-3 border-t border-pink-100">
+          <div>
+            <label class="block text-xs font-semibold text-purple-800/80 mb-1">Business Name</label>
+            <input
+              id="in-biz-name"
+              type="text"
+              value="YASHSHREE ENTERPRISES"
+              oninput="updateInvoice()"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-pink-50/40 border border-pink-200 outline-none text-sm font-semibold"
+            />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-purple-800/80 mb-1">Business Tagline</label>
+            <input
+              id="in-biz-tagline"
+              type="text"
+              value="Outfit Rentals & Sales"
+              oninput="updateInvoice()"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-pink-50/40 border border-pink-200 outline-none text-sm"
+            />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-purple-800/80 mb-1">Business Phone</label>
+            <input
+              id="in-biz-phone"
+              type="text"
+              value="8669630305 / 9809430305"
+              oninput="updateInvoice()"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-pink-50/40 border border-pink-200 outline-none text-sm"
+            />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-purple-800/80 mb-1">Terms & Conditions</label>
+            <textarea
+              id="in-terms"
+              rows="3"
+              oninput="updateInvoice()"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-pink-50/40 border border-pink-200 outline-none text-xs leading-relaxed"
+            >Please inspect outfits before pickup and return them in the exact same condition; any damage will incur the full outfit cost, and the security deposit is strictly non-refundable.</textarea>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-purple-800/80 mb-1">Footer Note</label>
+            <input
+              id="in-footer"
+              type="text"
+              value="Thank you for shopping with us!"
+              oninput="updateInvoice()"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-pink-50/40 border border-pink-200 outline-none text-sm"
+            />
+          </div>
+        </div>
+      </details>
+
+      <!-- Mobile Floating "View Invoice" Button -->
+      <div class="lg:hidden fixed bottom-4 left-4 right-4 z-20">
+        <button
+          type="button"
+          onclick="switchTab('preview')"
+          class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-pink-500 to-purple-500 text-white font-semibold shadow-lg shadow-pink-200 active:scale-95 transition flex items-center justify-center gap-2"
+        >
+          <span>🧾</span> Preview Invoice & Print
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== RIGHT PANE: LIVE INVOICE PREVIEW ==================== -->
+    <section id="preview-pane" class="hidden lg:block lg:col-span-7 pb-24 lg:pb-10">
+
+      <!-- Mobile Action Buttons inside Preview Tab -->
+      <div class="no-print lg:hidden grid grid-cols-2 gap-2.5 mb-4">
+        <button
+          type="button"
+          onclick="printInvoice()"
+          class="py-3 px-4 rounded-2xl bg-gradient-to-r from-pink-500 to-purple-500 text-white text-sm font-semibold shadow-md active:scale-95 transition flex items-center justify-center gap-1.5"
+        >
+          <span>🖨️</span> Save PDF / Print Invoice
+        </button>
+        <button
+          type="button"
+          onclick="shareOnWhatsApp()"
+          class="py-3 px-4 rounded-2xl bg-emerald-500 text-white text-sm font-semibold shadow-md active:scale-95 transition flex items-center justify-center gap-1.5"
+        >
+          <span>💬</span> WhatsApp Share
+        </button>
+      </div>
+
+      <!-- ==================== PRINTABLE A4 INVOICE SHEET ==================== -->
+      <div
+        id="invoice-sheet"
+        class="bg-pastel-cream rounded-3xl shadow-xl shadow-pink-100/70 border-2 border-pink-100 overflow-hidden relative"
+      >
+        <!-- Decorative Pastel Top Ribbon -->
+        <div class="h-3 w-full bg-gradient-to-r from-pink-300 via-purple-300 to-amber-200"></div>
+
+        <div class="p-5 sm:p-8 relative">
+          <!-- Subtle Decorative Sparkles -->
+          <div class="pointer-events-none select-none absolute top-4 right-6 text-pink-200 text-2xl">✦</div>
+          <div class="pointer-events-none select-none absolute bottom-16 left-4 text-purple-200 text-xl">✿</div>
+
+          <!-- HEADER: Business Info + QR Code -->
+          <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-5 pb-6 border-b-2 border-dashed border-pink-200/80">
+            <!-- Left: Brand Identity -->
+            <div class="space-y-1.5">
+              <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-pink-100/80 text-pink-700 text-[11px] font-bold tracking-wider uppercase">
+                <span>✨</span> Tax / Rental Invoice
+              </div>
+              <h2 id="out-biz-name" class="font-cute font-bold text-2xl sm:text-3xl tracking-tight text-pastel-plum leading-tight pt-1">
+                YASHSHREE ENTERPRISES
+              </h2>
+              <p id="out-biz-tagline" class="text-sm font-medium text-pink-600">
+                Outfit Rentals & Sales
+              </p>
+              <p class="text-xs sm:text-sm text-gray-600 font-medium flex items-center gap-1.5 pt-1">
+                <span>📞</span>
+                <span id="out-biz-phone">8669630305 / 9809430305</span>
+              </p>
+            </div>
+
+            <!-- Right: Cute QR Box -->
+            <div class="flex-shrink-0 self-start sm:self-auto">
+              <div class="w-32 sm:w-36 p-2.5 rounded-2xl bg-white border-2 border-pink-200 shadow-sm text-center">
+                <div id="out-qr-box" class="w-full aspect-square rounded-xl bg-pink-50/70 border border-dashed border-pink-200 flex flex-col items-center justify-center overflow-hidden p-1.5">
+                  <span class="text-2xl mb-1">📱</span>
+                  <span class="text-[10px] font-bold text-pink-500 leading-tight">SCAN TO PAY</span>
+                </div>
+                <p class="text-[10px] font-bold tracking-wide text-pastel-plum mt-1.5 uppercase">Scan to Pay</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- META ROW: Bill To + Invoice Details -->
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 py-5">
+            <!-- Bill To Card -->
+            <div class="sm:col-span-7 rounded-2xl bg-purple-50/60 border border-purple-200/80 overflow-hidden">
+              <div class="px-4 py-1.5 bg-purple-100/80 border-b border-purple-200/60">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-pastel-plum">Bill To (Client Details)</span>
+              </div>
+              <div class="p-3.5 space-y-1 text-sm">
+                <p id="out-client-name" class="font-bold text-pastel-plum text-base">Dr mar Theophilus school</p>
+                <p id="out-client-address" class="text-gray-600 text-xs sm:text-sm">dhanori, 411015</p>
+                <p class="text-gray-600 text-xs sm:text-sm font-medium">
+                  Phone: <span id="out-client-phone" class="text-pastel-plum">8788712143</span>
+                </p>
+              </div>
+            </div>
+
+            <!-- Invoice Meta Card -->
+            <div class="sm:col-span-5 rounded-2xl bg-pink-50/60 border border-pink-200/80 p-3.5 flex flex-col justify-center space-y-2 text-xs sm:text-sm">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-semibold text-gray-500">INVOICE NO:</span>
+                <span id="out-invoice-no" class="font-bold text-pastel-plum bg-white px-2.5 py-0.5 rounded-lg border border-pink-200">YE/26-27/001</span>
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-semibold text-gray-500">DATE:</span>
+                <span id="out-date" class="font-semibold text-gray-800">01/12/2026</span>
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-semibold text-gray-500">DUE DATE:</span>
+                <span id="out-due-date" class="font-semibold text-pink-600">10/12/2026</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- ITEMS TABLE -->
+          <div class="rounded-2xl border border-pink-200 overflow-hidden bg-white">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-pink-100/90 text-pastel-plum text-[11px] sm:text-xs font-bold uppercase tracking-wider">
+                  <th class="py-3 px-2.5 sm:px-3 text-center w-10">SL.</th>
+                  <th class="py-3 px-2.5 sm:px-4">Item Description</th>
+                  <th class="py-3 px-2 sm:px-3 text-center w-14">Qty</th>
+                  <th class="py-3 px-2 sm:px-3 text-right w-24">Rent / Psc</th>
+                  <th class="py-3 px-2.5 sm:px-4 text-right w-28">Total Amt</th>
+                </tr>
+              </thead>
+              <tbody id="out-items-body" class="divide-y divide-pink-100 text-xs sm:text-sm">
+                <!-- Populated dynamically via JS -->
+              </tbody>
+            </table>
+          </div>
+
+          <!-- TOTALS SUMMARY -->
+          <div class="mt-4 flex justify-end">
+            <div class="w-full sm:w-72 rounded-2xl bg-white border border-pink-200 overflow-hidden shadow-sm">
+              <div class="px-4 py-2.5 flex items-center justify-between text-xs sm:text-sm border-b border-pink-100">
+                <span class="font-semibold text-gray-600">RENT SUBTOTAL</span>
+                <span id="out-rent-amt" class="font-bold text-gray-800">₹1,800</span>
+              </div>
+              <div class="px-4 py-2.5 flex items-center justify-between text-xs sm:text-sm border-b border-pink-100">
+                <span class="font-semibold text-gray-600">SECURITY DEPOSIT</span>
+                <span id="out-deposit" class="font-bold text-gray-800">₹900</span>
+              </div>
+              <div class="px-4 py-3 flex items-center justify-between bg-gradient-to-r from-pink-100 via-purple-100 to-pink-100">
+                <span class="font-cute font-bold text-sm sm:text-base text-pastel-plum">GRAND TOTAL</span>
+                <span id="out-grand-total" class="font-cute font-bold text-lg sm:text-xl text-pink-700">₹2,700</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- TERMS & CONDITIONS -->
+          <div class="mt-6 p-3.5 rounded-2xl bg-amber-50/60 border border-amber-200/70">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-amber-800 mb-1">Terms & Conditions:</p>
+            <p id="out-terms" class="text-[11px] sm:text-xs text-gray-600 leading-relaxed">
+              Please inspect outfits before pickup and return them in the exact same condition; any damage will incur the full outfit cost, and the security deposit is strictly non-refundable.
+            </p>
+          </div>
+
+          <!-- FOOTER NOTE -->
+          <div class="mt-6 pt-4 border-t border-dashed border-pink-200 text-center">
+            <p class="font-cute font-bold text-sm sm:text-base text-pastel-plum flex items-center justify-center gap-2">
+              <span>🌸</span>
+              <span id="out-footer">Thank you for shopping with us!</span>
+              <span>🌸</span>
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== SEND INVOICE ON WHATSAPP CARD ==================== -->
+      <div class="no-print mt-5 bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-emerald-200">
+        <div class="flex items-center gap-2.5 mb-3">
+          <div class="w-9 h-9 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-lg">
+            💬
+          </div>
+          <div>
+            <h3 class="font-cute font-bold text-base text-pastel-plum leading-tight">Send Invoice on WhatsApp</h3>
+            <p class="text-xs text-gray-500">Enter the client's WhatsApp number to send a formatted invoice message</p>
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <!-- +91 Prefixed WhatsApp Number Input -->
+          <div class="flex-1 flex items-center rounded-2xl bg-emerald-50/50 border border-emerald-200 focus-within:border-emerald-500 focus-within:ring-2 focus-within:ring-emerald-200 overflow-hidden transition">
+            <span class="px-3.5 py-3 bg-emerald-100/70 text-emerald-800 font-bold text-sm border-r border-emerald-200 select-none">
+              +91
+            </span>
+            <input
+              id="in-wa-number"
+              type="tel"
+              inputmode="numeric"
+              value="8788712143"
+              placeholder="Enter 10-digit WhatsApp number"
+              class="w-full px-3.5 py-3 bg-transparent outline-none text-sm font-semibold text-gray-800"
+            />
+          </div>
+
+          <!-- Send Button -->
+          <button
+            type="button"
+            onclick="shareOnWhatsApp()"
+            class="px-5 py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white text-sm font-semibold shadow-md shadow-emerald-100 active:scale-95 transition flex items-center justify-center gap-2 whitespace-nowrap"
+          >
+            <span>📲</span> Send Invoice on WhatsApp
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== CUSTOM RESET CONFIRMATION MODAL ==================== -->
+  <div id="reset-modal" class="no-print hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-pink-100 text-center space-y-4">
+      <div class="w-12 h-12 rounded-2xl bg-rose-100 text-rose-500 flex items-center justify-center text-2xl mx-auto">
+        ✨
+      </div>
+      <div>
+        <h3 class="font-cute font-bold text-lg text-pastel-plum">Start a New Invoice?</h3>
+        <p class="text-xs text-gray-500 mt-1">
+          This will clear client details, items, and deposit. Your business details and fixed QR code will stay safe!
+        </p>
+      </div>
+      <div class="grid grid-cols-2 gap-2.5 pt-1">
+        <button
+          type="button"
+          onclick="closeResetModal()"
+          class="py-2.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm font-semibold transition"
+        >
+          Cancel
+        </button>
+        <button
+          type="button"
+          onclick="confirmResetInvoice()"
+          class="py-2.5 rounded-xl bg-pink-500 hover:bg-pink-600 text-white text-sm font-semibold shadow-sm transition"
+        >
+          Yes, Reset
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div
+    id="toast"
+    class="no-print fixed top-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl bg-pastel-plum text-white text-xs sm:text-sm font-semibold shadow-lg opacity-0 pointer-events-none transition-all duration-300"
+  >
+    Saved!
+  </div>
+
+  <!-- ==================== APPLICATION LOGIC ==================== -->
+  <script>
+    // =========================================================================
+    // FIXED UPI QR CODE IMAGE LINK
+    // Replace the URL below with your exact UPI QR image link to fix it forever
+    // =========================================================================
+    const FIXED_QR_IMAGE_URL = "https://github.com/Growftofficial/yashshreeenterprises/blob/main/Brown%20Pink%20Bold%20Bright%20Pet%20Store%20Logo.png?raw=true";
+// ... existing code ... -->
