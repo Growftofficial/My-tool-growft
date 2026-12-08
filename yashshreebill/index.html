@@ -6,6 +6,8 @@
   <title>Yashshree Enterprises - Cute Invoice Generator</title>
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
+  <!-- html2pdf.js CDN for direct A4 PDF downloads -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
   <!-- Google Fonts: Quicksand & Poppins -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -145,17 +147,18 @@
         </button>
         <button
           type="button"
-          onclick="shareOnWhatsApp()"
-          class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-sm font-semibold shadow-sm transition active:scale-95 flex items-center gap-1.5"
+          onclick="printInvoice()"
+          class="px-4 py-2.5 rounded-xl bg-white hover:bg-pink-50 text-pastel-plum text-sm font-semibold border border-pink-200 shadow-xs transition active:scale-95 flex items-center gap-1.5"
         >
-          <span>💬</span> Share WhatsApp
+          <span>🖨️</span> Print
         </button>
         <button
+          id="btn-download-pdf-desktop"
           type="button"
-          onclick="printInvoice()"
+          onclick="downloadPDF()"
           class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-pink-500 to-purple-500 hover:from-pink-600 hover:to-purple-600 text-white text-sm font-semibold shadow-md transition active:scale-95 flex items-center gap-1.5"
         >
-          <span>🖨️</span> Save PDF / Print Invoice
+          <span>⬇️</span> Download PDF Invoice
         </button>
       </div>
     </div>
@@ -227,7 +230,7 @@
             <input
               id="in-client-name"
               type="text"
-              value="Dr mar Theophilus school"
+              value=""
               oninput="updateInvoice()"
               class="w-full px-3.5 py-2.5 rounded-xl bg-purple-50/40 border border-purple-200 focus:border-purple-400 focus:ring-2 focus:ring-purple-200 outline-none text-sm"
               placeholder="Enter client or school name"
@@ -238,7 +241,7 @@
             <input
               id="in-client-address"
               type="text"
-              value="dhanori, 411015"
+              value=""
               oninput="updateInvoice()"
               class="w-full px-3.5 py-2.5 rounded-xl bg-purple-50/40 border border-purple-200 focus:border-purple-400 focus:ring-2 focus:ring-purple-200 outline-none text-sm"
               placeholder="e.g. Dhanori, Pune 411015"
@@ -249,7 +252,7 @@
             <input
               id="in-client-phone"
               type="tel"
-              value="8788712143"
+              value=""
               oninput="syncWhatsAppNumber(this.value); updateInvoice();"
               class="w-full px-3.5 py-2.5 rounded-xl bg-purple-50/40 border border-purple-200 focus:border-purple-400 focus:ring-2 focus:ring-purple-200 outline-none text-sm"
               placeholder="10-digit mobile number"
@@ -411,20 +414,21 @@
     <section id="preview-pane" class="hidden lg:block lg:col-span-7 pb-24 lg:pb-10">
 
       <!-- Mobile Action Buttons inside Preview Tab -->
-      <div class="no-print lg:hidden grid grid-cols-2 gap-2.5 mb-4">
+      <div class="no-print lg:hidden grid grid-cols-12 gap-2.5 mb-4">
         <button
+          id="btn-download-pdf-mobile"
           type="button"
-          onclick="printInvoice()"
-          class="py-3 px-4 rounded-2xl bg-gradient-to-r from-pink-500 to-purple-500 text-white text-sm font-semibold shadow-md active:scale-95 transition flex items-center justify-center gap-1.5"
+          onclick="downloadPDF()"
+          class="col-span-8 py-3 px-4 rounded-2xl bg-gradient-to-r from-pink-500 to-purple-500 text-white text-sm font-semibold shadow-md active:scale-95 transition flex items-center justify-center gap-1.5"
         >
-          <span>🖨️</span> Save PDF / Print Invoice
+          <span>⬇️</span> Download PDF Invoice
         </button>
         <button
           type="button"
-          onclick="shareOnWhatsApp()"
-          class="py-3 px-4 rounded-2xl bg-emerald-500 text-white text-sm font-semibold shadow-md active:scale-95 transition flex items-center justify-center gap-1.5"
+          onclick="printInvoice()"
+          class="col-span-4 py-3 px-3 rounded-2xl bg-white border border-pink-200 text-pastel-plum text-sm font-semibold shadow-sm active:scale-95 transition flex items-center justify-center gap-1.5"
         >
-          <span>💬</span> WhatsApp Share
+          <span>🖨️</span> Print
         </button>
       </div>
 
@@ -480,10 +484,10 @@
                 <span class="text-[11px] font-bold uppercase tracking-wider text-pastel-plum">Bill To (Client Details)</span>
               </div>
               <div class="p-3.5 space-y-1 text-sm">
-                <p id="out-client-name" class="font-bold text-pastel-plum text-base">Dr mar Theophilus school</p>
-                <p id="out-client-address" class="text-gray-600 text-xs sm:text-sm">dhanori, 411015</p>
+                <p id="out-client-name" class="font-bold text-pastel-plum text-base">-</p>
+                <p id="out-client-address" class="text-gray-600 text-xs sm:text-sm"></p>
                 <p class="text-gray-600 text-xs sm:text-sm font-medium">
-                  Phone: <span id="out-client-phone" class="text-pastel-plum">8788712143</span>
+                  Phone: <span id="out-client-phone" class="text-pastel-plum">-</span>
                 </p>
               </div>
             </div>
@@ -582,7 +586,7 @@
               id="in-wa-number"
               type="tel"
               inputmode="numeric"
-              value="8788712143"
+              value=""
               placeholder="Enter 10-digit WhatsApp number"
               class="w-full px-3.5 py-3 bg-transparent outline-none text-sm font-semibold text-gray-800"
             />
@@ -644,7 +648,522 @@
   <script>
     // =========================================================================
     // FIXED UPI QR CODE IMAGE LINK
-    // Replace the URL below with your exact UPI QR image link to fix it forever
     // =========================================================================
-    const FIXED_QR_IMAGE_URL = "https://github.com/Growftofficial/yashshreeenterprises/blob/main/Brown%20Pink%20Bold%20Bright%20Pet%20Store%20Logo.png?raw=true";
-// ... existing code ... -->
+    const FIXED_QR_IMAGE_URL = "https://i.ibb.co/yn0zWrwZ/Brown-Pink-Bold-Bright-Pet-Store-Logo.png";
+
+    // =========================================================================
+    // APPLICATION STATE
+    // =========================================================================
+    let items = [
+      { id: 1, name: "Purple frock", qty: 1, rate: 450 },
+      { id: 2, name: "Purple shirt + pant", qty: 3, rate: 450 }
+    ];
+    let nextItemId = 3;
+    let toastTimer = null;
+
+    // =========================================================================
+    // HELPER FUNCTIONS
+    // =========================================================================
+    function formatINR(amount) {
+      const num = Number(amount) || 0;
+      return "₹" + num.toLocaleString("en-IN", { maximumFractionDigits: 2 });
+    }
+
+    function formatDateDisplay(isoDate) {
+      if (!isoDate || !isoDate.includes("-")) return isoDate || "-";
+      const parts = isoDate.split("-");
+      return `${parts[2]}/${parts[1]}/${parts[0]}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      if (!toast) return;
+      toast.textContent = message;
+      toast.classList.remove("opacity-0", "pointer-events-none");
+      toast.classList.add("opacity-100");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove("opacity-100");
+        toast.classList.add("opacity-0", "pointer-events-none");
+      }, 2800);
+    }
+
+    function syncWhatsAppNumber(val) {
+      const waInput = document.getElementById("in-wa-number");
+      if (waInput) {
+        waInput.value = val;
+      }
+    }
+
+    // =========================================================================
+    // MOBILE TAB SWITCHING (Edit Details <-> Preview & Print)
+    // =========================================================================
+    function switchTab(tab) {
+      try {
+        const editPane = document.getElementById("edit-pane");
+        const previewPane = document.getElementById("preview-pane");
+        const tabEdit = document.getElementById("tab-edit");
+        const tabPreview = document.getElementById("tab-preview");
+
+        if (!editPane || !previewPane) return;
+
+        // Always sync latest form values before switching
+        updateInvoice();
+
+        if (tab === "preview") {
+          editPane.classList.add("hidden", "lg:block");
+          previewPane.classList.remove("hidden");
+
+          if (tabEdit && tabPreview) {
+            tabPreview.className = "py-2.5 px-3 rounded-xl text-sm font-semibold transition-all bg-white text-pastel-plum shadow-sm";
+            tabEdit.className = "py-2.5 px-3 rounded-xl text-sm font-semibold transition-all text-pink-600 hover:bg-white/60";
+          }
+        } else {
+          editPane.classList.remove("hidden");
+          previewPane.classList.add("hidden", "lg:block");
+
+          if (tabEdit && tabPreview) {
+            tabEdit.className = "py-2.5 px-3 rounded-xl text-sm font-semibold transition-all bg-white text-pastel-plum shadow-sm";
+            tabPreview.className = "py-2.5 px-3 rounded-xl text-sm font-semibold transition-all text-pink-600 hover:bg-white/60";
+          }
+        }
+
+        // Scroll cleanly to top on mobile
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } catch (err) {
+        console.error("Error switching tabs:", err);
+      }
+    }
+
+    // =========================================================================
+    // FIXED QR CODE RENDERING
+    // =========================================================================
+    function renderFixedQRCode() {
+      const qrBox = document.getElementById("out-qr-box");
+      if (!qrBox) return;
+
+      if (FIXED_QR_IMAGE_URL && FIXED_QR_IMAGE_URL.trim() !== "") {
+        qrBox.innerHTML = `
+          <img
+            src="${FIXED_QR_IMAGE_URL}"
+            alt="UPI Payment QR Code"
+            crossorigin="anonymous"
+            class="w-full h-full object-contain rounded-lg"
+            onerror="this.parentElement.innerHTML='<span class=\\'text-2xl mb-1\\'>📱</span><span class=\\'text-[10px] font-bold text-pink-500\\'>SCAN TO PAY</span>'"
+          />
+        `;
+      }
+    }
+
+    // =========================================================================
+    // DYNAMIC ITEMS FORM MANAGEMENT
+    // =========================================================================
+    function renderItemsForm() {
+      const container = document.getElementById("items-form-container");
+      if (!container) return;
+
+      container.innerHTML = items.map((item, idx) => {
+        const lineTotal = (Number(item.qty) || 0) * (Number(item.rate) || 0);
+        return `
+          <div class="p-3.5 rounded-2xl bg-pink-50/40 border border-pink-200/80 space-y-2.5 relative">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-pink-600 bg-white px-2.5 py-0.5 rounded-full border border-pink-200">
+                Item #${idx + 1}
+              </span>
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-bold text-pastel-plum" id="item-row-total-${item.id}">
+                  Total: ${formatINR(lineTotal)}
+                </span>
+                ${items.length > 1 ? `
+                  <button
+                    type="button"
+                    onclick="removeItemRow(${item.id})"
+                    title="Remove item"
+                    class="w-7 h-7 rounded-full bg-rose-100 hover:bg-rose-200 text-rose-600 font-bold text-sm flex items-center justify-center transition active:scale-90"
+                  >
+                    ×
+                  </button>
+                ` : ""}
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-semibold text-purple-800/80 mb-1">Item Description</label>
+              <input
+                id="item-name-${item.id}"
+                type="text"
+                value="${escapeHtml(item.name)}"
+                oninput="updateItemField(${item.id}, 'name', this.value)"
+                placeholder="e.g. Purple frock, Blazer set..."
+                class="w-full px-3 py-2 rounded-xl bg-white border border-pink-200 focus:border-pink-400 focus:ring-2 focus:ring-pink-200 outline-none text-sm"
+              />
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-[11px] font-semibold text-purple-800/80 mb-1">Qty</label>
+                <input
+                  type="number"
+                  min="0"
+                  step="1"
+                  value="${item.qty}"
+                  oninput="updateItemField(${item.id}, 'qty', this.value)"
+                  placeholder="1"
+                  class="w-full px-3 py-2 rounded-xl bg-white border border-pink-200 focus:border-pink-400 focus:ring-2 focus:ring-pink-200 outline-none text-sm font-semibold"
+                />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-purple-800/80 mb-1">Rent / Psc (₹)</label>
+                <input
+                  type="number"
+                  min="0"
+                  step="1"
+                  value="${item.rate}"
+                  oninput="updateItemField(${item.id}, 'rate', this.value)"
+                  placeholder="0"
+                  class="w-full px-3 py-2 rounded-xl bg-white border border-pink-200 focus:border-pink-400 focus:ring-2 focus:ring-pink-200 outline-none text-sm font-semibold"
+                />
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function addItemRow(focusNew = false) {
+      const newId = nextItemId++;
+      items.push({ id: newId, name: "", qty: 1, rate: "" });
+      renderItemsForm();
+      updateInvoice();
+
+      if (focusNew) {
+        const newInput = document.getElementById(`item-name-${newId}`);
+        if (newInput) newInput.focus();
+      }
+    }
+
+    function removeItemRow(id) {
+      if (items.length <= 1) return;
+      items = items.filter(item => item.id !== id);
+      renderItemsForm();
+      updateInvoice();
+    }
+
+    function updateItemField(id, field, value) {
+      const target = items.find(item => item.id === id);
+      if (!target) return;
+
+      if (field === "name") {
+        target.name = value;
+      } else {
+        target[field] = value === "" ? "" : Number(value);
+      }
+
+      const lineTotal = (Number(target.qty) || 0) * (Number(target.rate) || 0);
+      const rowTotalEl = document.getElementById(`item-row-total-${id}`);
+      if (rowTotalEl) {
+        rowTotalEl.textContent = `Total: ${formatINR(lineTotal)}`;
+      }
+
+      updateInvoice();
+    }
+
+    // =========================================================================
+    // LIVE INVOICE CALCULATION & PREVIEW UPDATE
+    // =========================================================================
+    function updateInvoice() {
+      try {
+        // 1. Read form inputs
+        const invoiceNo = document.getElementById("in-invoice-no")?.value || "";
+        const dateVal = document.getElementById("in-date")?.value || "";
+        const dueDateVal = document.getElementById("in-due-date")?.value || "";
+
+        const clientName = document.getElementById("in-client-name")?.value || "";
+        const clientAddress = document.getElementById("in-client-address")?.value || "";
+        const clientPhone = document.getElementById("in-client-phone")?.value || "";
+
+        const bizName = document.getElementById("in-biz-name")?.value || "YASHSHREE ENTERPRISES";
+        const bizTagline = document.getElementById("in-biz-tagline")?.value || "";
+        const bizPhone = document.getElementById("in-biz-phone")?.value || "";
+        const terms = document.getElementById("in-terms")?.value || "";
+        const footer = document.getElementById("in-footer")?.value || "";
+
+        const depositVal = Number(document.getElementById("in-deposit")?.value) || 0;
+
+        // 2. Calculate totals
+        let rentSubtotal = 0;
+        const activeItems = items.filter(item =>
+          (item.name && item.name.trim() !== "") || (Number(item.rate) > 0)
+        );
+
+        const rowsHtml = activeItems.length > 0
+          ? activeItems.map((item, idx) => {
+              const qty = Number(item.qty) || 0;
+              const rate = Number(item.rate) || 0;
+              const total = qty * rate;
+              rentSubtotal += total;
+
+              return `
+                <tr class="${idx % 2 === 1 ? 'bg-pink-50/30' : 'bg-white'}">
+                  <td class="py-3 px-2.5 sm:px-3 text-center font-semibold text-gray-500">${idx + 1}</td>
+                  <td class="py-3 px-2.5 sm:px-4 font-semibold text-pastel-plum">${escapeHtml(item.name || "Rental Item")}</td>
+                  <td class="py-3 px-2 sm:px-3 text-center font-semibold text-gray-700">${qty}</td>
+                  <td class="py-3 px-2 sm:px-3 text-right font-medium text-gray-700">${formatINR(rate)}</td>
+                  <td class="py-3 px-2.5 sm:px-4 text-right font-bold text-pastel-plum">${formatINR(total)}</td>
+                </tr>
+              `;
+            }).join("")
+          : `
+            <tr>
+              <td colspan="5" class="py-6 text-center text-gray-400 italic text-xs">
+                No rental items added yet.
+              </td>
+            </tr>
+          `;
+
+        const grandTotal = rentSubtotal + depositVal;
+
+        // 3. Update Preview Sheet
+        document.getElementById("out-biz-name").textContent = bizName;
+        document.getElementById("out-biz-tagline").textContent = bizTagline;
+        document.getElementById("out-biz-phone").textContent = bizPhone;
+
+        document.getElementById("out-client-name").textContent = clientName || "-";
+        document.getElementById("out-client-address").textContent = clientAddress;
+        document.getElementById("out-client-phone").textContent = clientPhone || "-";
+
+        document.getElementById("out-invoice-no").textContent = invoiceNo || "-";
+        document.getElementById("out-date").textContent = formatDateDisplay(dateVal);
+        document.getElementById("out-due-date").textContent = formatDateDisplay(dueDateVal);
+
+        document.getElementById("out-items-body").innerHTML = rowsHtml;
+
+        document.getElementById("out-rent-amt").textContent = formatINR(rentSubtotal);
+        document.getElementById("out-deposit").textContent = formatINR(depositVal);
+        document.getElementById("out-grand-total").textContent = formatINR(grandTotal);
+
+        document.getElementById("out-terms").textContent = terms;
+        document.getElementById("out-footer").textContent = footer;
+
+        // 4. Update Form Mini Summary
+        document.getElementById("form-rent-subtotal").textContent = formatINR(rentSubtotal);
+        document.getElementById("form-deposit-val").textContent = formatINR(depositVal);
+        document.getElementById("form-grand-total").textContent = formatINR(grandTotal);
+      } catch (err) {
+        console.error("Error updating invoice:", err);
+      }
+    }
+
+    // =========================================================================
+    // DIRECT A4 PDF DOWNLOAD (html2pdf.js) & PRINT FALLBACK
+    // =========================================================================
+    function downloadPDF() {
+      try {
+        updateInvoice();
+
+        const element = document.getElementById("invoice-sheet");
+        if (!element) return;
+
+        if (typeof html2pdf === "undefined") {
+          showToast("PDF library is still loading. Please try Print or retry in a moment.");
+          return;
+        }
+
+        const rawInvNo = (document.getElementById("in-invoice-no")?.value || "Invoice").trim();
+        const safeInvNo = rawInvNo.replace(/[^a-zA-Z0-9-_]/g, "-");
+        const filename = `Invoice_${safeInvNo}.pdf`;
+
+        const desktopBtn = document.getElementById("btn-download-pdf-desktop");
+        const mobileBtn = document.getElementById("btn-download-pdf-mobile");
+        if (desktopBtn) desktopBtn.disabled = true;
+        if (mobileBtn) mobileBtn.disabled = true;
+
+        showToast("Generating high-res PDF...");
+
+        const opt = {
+          margin: [8, 8, 8, 8],
+          filename: filename,
+          image: { type: "jpeg", quality: 0.98 },
+          html2canvas: {
+            scale: 2,
+            useCORS: true,
+            allowTaint: true,
+            backgroundColor: "#FFFBF5",
+            scrollY: 0
+          },
+          jsPDF: { unit: "mm", format: "a4", orientation: "portrait" }
+        };
+
+        html2pdf()
+          .set(opt)
+          .from(element)
+          .save()
+          .then(() => {
+            showToast(`Downloaded ${filename}!`);
+          })
+          .catch((err) => {
+            console.error("PDF generation failed:", err);
+            showToast("PDF download failed. Try the Print button instead.");
+          })
+          .finally(() => {
+            if (desktopBtn) desktopBtn.disabled = false;
+            if (mobileBtn) mobileBtn.disabled = false;
+          });
+      } catch (err) {
+        console.error("Error in downloadPDF:", err);
+        showToast("Could not generate PDF.");
+      }
+    }
+
+    function printInvoice() {
+      try {
+        updateInvoice();
+        window.print();
+        // Helpful note if embedded in a sandboxed iframe where window.print() may be restricted
+        if (window.self !== window.top) {
+          showToast("If print dialog didn't open in preview, use 'Download PDF Invoice'.");
+        }
+      } catch (err) {
+        console.error("Print failed:", err);
+        showToast("Print is restricted here. Please use 'Download PDF Invoice'.");
+      }
+    }
+
+    // =========================================================================
+    // SEND INVOICE ON WHATSAPP
+    // =========================================================================
+    function shareOnWhatsApp() {
+      try {
+        updateInvoice();
+
+        const rawPhone = (
+          document.getElementById("in-wa-number")?.value ||
+          document.getElementById("in-client-phone")?.value ||
+          ""
+        ).replace(/\D/g, "");
+
+        if (!rawPhone || rawPhone.length < 10) {
+          showToast("Please enter a valid 10-digit WhatsApp number.");
+          const waInput = document.getElementById("in-wa-number");
+          if (waInput) waInput.focus();
+          return;
+        }
+
+        const fullPhone = rawPhone.length === 10 ? `91${rawPhone}` : rawPhone;
+
+        const bizName = document.getElementById("in-biz-name")?.value || "YASHSHREE ENTERPRISES";
+        const invoiceNo = document.getElementById("in-invoice-no")?.value || "-";
+        const dateStr = formatDateDisplay(document.getElementById("in-date")?.value);
+        const dueDateStr = formatDateDisplay(document.getElementById("in-due-date")?.value);
+        const clientName = document.getElementById("in-client-name")?.value || "Valued Client";
+        const depositVal = Number(document.getElementById("in-deposit")?.value) || 0;
+        const terms = document.getElementById("in-terms")?.value || "";
+        const footer = document.getElementById("in-footer")?.value || "Thank you for shopping with us!";
+
+        let rentSubtotal = 0;
+        const itemLines = items
+          .filter(i => (i.name && i.name.trim() !== "") || Number(i.rate) > 0)
+          .map((i, idx) => {
+            const qty = Number(i.qty) || 0;
+            const rate = Number(i.rate) || 0;
+            const total = qty * rate;
+            rentSubtotal += total;
+            return `${idx + 1}. ${i.name || "Rental Item"} (${qty} × ${formatINR(rate)}) = *${formatINR(total)}*`;
+          })
+          .join("\n");
+
+        const grandTotal = rentSubtotal + depositVal;
+
+        const message = [
+          `🌸 *${bizName}* 🌸`,
+          `*INVOICE SUMMARY*`,
+          `────────────────────`,
+          `📄 *Invoice No:* ${invoiceNo}`,
+          `📅 *Date:* ${dateStr}`,
+          `⏰ *Due Date:* ${dueDateStr}`,
+          `👤 *Bill To:* ${clientName}`,
+          ``,
+          `👗 *Rental Items:*`,
+          itemLines || "No items listed",
+          ``,
+          `────────────────────`,
+          `💰 *Rent Subtotal:* ${formatINR(rentSubtotal)}`,
+          `🔒 *Security Deposit:* ${formatINR(depositVal)}`,
+          `✨ *GRAND TOTAL: ${formatINR(grandTotal)}*`,
+          `────────────────────`,
+          ``,
+          `📌 *Terms & Conditions:*`,
+          terms,
+          ``,
+          `🌸 ${footer}`
+        ].join("\n");
+
+        const waUrl = `https://wa.me/${fullPhone}?text=${encodeURIComponent(message)}`;
+        window.open(waUrl, "_blank", "noopener,noreferrer");
+      } catch (err) {
+        console.error("WhatsApp share error:", err);
+        showToast("Could not open WhatsApp.");
+      }
+    }
+
+    // =========================================================================
+    // RESET MODAL
+    // =========================================================================
+    function openResetModal() {
+      const modal = document.getElementById("reset-modal");
+      if (modal) modal.classList.remove("hidden");
+    }
+
+    function closeResetModal() {
+      const modal = document.getElementById("reset-modal");
+      if (modal) modal.classList.add("hidden");
+    }
+
+    function confirmResetInvoice() {
+      try {
+        document.getElementById("in-client-name").value = "";
+        document.getElementById("in-client-address").value = "";
+        document.getElementById("in-client-phone").value = "";
+        document.getElementById("in-wa-number").value = "";
+        document.getElementById("in-deposit").value = "0";
+
+        // Increment invoice number suffix automatically if it ends with digits
+        const invInput = document.getElementById("in-invoice-no");
+        if (invInput && invInput.value) {
+          invInput.value = invInput.value.replace(/(\d+)$/, (match) => {
+            return String(Number(match) + 1).padStart(match.length, "0");
+          });
+        }
+
+        // Reset items to a single clean row
+        items = [{ id: nextItemId++, name: "", qty: 1, rate: "" }];
+        renderItemsForm();
+        updateInvoice();
+        closeResetModal();
+        switchTab("edit");
+        showToast("Ready for a new invoice!");
+      } catch (err) {
+        console.error("Reset error:", err);
+      }
+    }
+
+    // =========================================================================
+    // INITIALIZATION
+    // =========================================================================
+    document.addEventListener("DOMContentLoaded", () => {
+      renderFixedQRCode();
+      renderItemsForm();
+      updateInvoice();
+    });
+  </script>
+</body>
+</html>
